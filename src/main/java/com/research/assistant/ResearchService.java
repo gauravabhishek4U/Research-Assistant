@@ -1,15 +1,56 @@
 package com.research.assistant;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.web.reactive.function.client.WebClient;
+
+import java.util.Map;
 
 @Service
 public class ResearchService {
+
+    @Value("$(gemini.api.url)")
+    private String geminiApiUrl;
+
+    @Value("$(gemini.api.key)")
+    private String geminiApiKey;
+
+    private final WebClient webClient;
+
+    public ResearchService(WebClient.Builder webClientBuilder) {
+        this.webClient = webClientBuilder.build();
+    }
+
     public String processContent(ResearchRequest researchRequest) {
         // Build the prompt
         String prompt = buildPrompt(researchRequest);
+
         // Query the AI Model API
+        Map<String, Object> requestBody = Map.of("contents", new Object[]{
+                Map.of("parts", new Object[]{
+                        Map.of("text", prompt)
+                })
+        });
+
+        String response = WebClient.post()
+                .uri(geminiApiUrl + geminiApiKey)
+                .bodyValue(requestBody)
+                .retrieve()
+                .bodyToMono(String.class)
+                .block();
+
         // Parse the response
+
         // Return the response
+        return extractTextFromResponse(response);
+    }
+
+    private String extractTextFromResponse(String response) {
+        try {
+
+        } catch (Exception e) {
+            return "Error parsing : " +e.getMessage();
+        }
     }
 
     private String buildPrompt(ResearchRequest researchRequest){
